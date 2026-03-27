@@ -1,0 +1,41 @@
+from prettytable import PrettyTable
+
+"""
+Funciones para hacer las métricas de un modelo
+"""
+def metricas(modelo,x,y):
+    print('Accuracy: %s'%(round(((modelo.score(x,y))*100),2)))
+    print('   Acierto un %s%% de veces'%(round(((modelo.score(x,y))*100),2)))
+    print("Recall: %s" %(round(((recall_score(y_pred=modelo.predict(x),y_true =y))*100),2)))
+    print("   Capto el %s%% de vino blanco" %(round(((recall_score(y_pred=modelo.predict(x),y_true =y))*100),2)))
+    print("Precisión: %s" %(round(((precision_score(y_pred=modelo.predict(x),y_true =y))*100),2)))
+    print("   Cuando predigo vino blanco lo hago con un %s%% de probabilidad" %(round(((precision_score(y_pred=modelo.predict(x),y_true =y))*100),2)))      
+    print('\n')
+    print('Matriz de confusión')
+    confusion=confusion_matrix(y_true=y, y_pred=modelo.predict(x))
+    print(confusion)
+    print('Predigo %s veces que es blanco cuando es rojo y predigo %s veces que es rojo cuando es blanco' %(confusion[0,1],
+                                                                                                       confusion[1,0]))
+def metricas_reg(modelo,x,y):
+    red=np.round(modelo.best_estimator_.predict(x),0)
+    R2=round(r2_score(y_pred=red,y_true=y),3)
+    MAE=round((mean_absolute_error(y_pred=red,y_true=y)),3)
+    RMSE=round(np.sqrt(mean_squared_error(y_pred=red,y_true=y)),3)
+    print('R2:%s,MAE:%s,RMSE:%s'%(R2,MAE,RMSE))
+def report_met(modelo, x,y):
+    y_true = y
+    y_pred = modelo.predict(x)
+    target_names = ['Vino Blanco','Vino Rojo']
+    print(classification_report(y_true, y_pred, target_names=target_names))
+def prettytable(modelo1,modelo2,modelo3,x,y,lista):
+    t = PrettyTable(lista)
+    t.add_row(['Accuracy',round(((modelo1.score(x,y))*100),2),
+           round(((modelo2.score(x,y))*100),2),
+          round(((modelo3.score(x,y))*100),2)])
+    t.add_row(['Recall', round(((recall_score(y_pred=modelo1.predict(x),y_true =y))*100),2),
+          round(((recall_score(y_pred=modelo2.predict(x),y_true =y))*100),2),
+          round(((recall_score(y_pred=modelo3.predict(x),y_true =y))*100),2)])
+    t.add_row(['Precision', round(((precision_score(y_pred=modelo1.predict(x),y_true =y))*100),2),
+          round(((precision_score(y_pred=modelo2.predict(x),y_true =y))*100),2),
+          round(((precision_score(y_pred=modelo3.predict(x),y_true =y))*100),2)])
+    return t
